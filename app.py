@@ -160,7 +160,7 @@ def load_data():
 
 
 # =========================================================
-# 4. DATA PREPARATION
+# 4. VALIDATE DATASET
 # =========================================================
 
 required_columns = [
@@ -180,51 +180,15 @@ required_columns = [
 ]
 
 missing_columns = [
-    col for col in required_columns if col not in df.columns
+    col for col in required_columns
+    if col not in df.columns
 ]
 
 if missing_columns:
-    st.error("Some expected columns are missing.")
+    st.error("Some required columns are missing.")
     st.write("Missing columns:", missing_columns)
-    st.write("Actual CSV column names:")
-    st.write(df.columns.tolist())
+    st.write("Available columns:", df.columns.tolist())
     st.stop()
-
-numeric_columns = [
-    "order_item_quantity",
-    "order_item_total",
-    "order_profit_per_order",
-    "late_delivery_risk",
-    "days_for_shipping_real",
-    "days_for_shipment_scheduled"
-]
-
-for col in numeric_columns:
-    if col in df.columns:
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-
-
-df["order_date_dateorders"] = pd.to_datetime(
-    df["order_date_dateorders"],
-    errors="coerce"
-)
-
-df["Year"] = df["order_date_dateorders"].dt.year
-df["Month"] = df["order_date_dateorders"].dt.strftime("%b")
-df["Month_Number"] = df["order_date_dateorders"].dt.month
-
-df["Shipping_Delay"] = (
-    df["days_for_shipping_real"]
-    - df["days_for_shipment_scheduled"]
-)
-
-# On-time delivery: actual shipping duration is no longer
-# than the scheduled shipping duration.
-df["On_Time"] = (
-    df["days_for_shipping_real"]
-    <= df["days_for_shipment_scheduled"]
-)
-
 # =========================================================
 # 5. SIDEBAR NAVIGATION
 # =========================================================
