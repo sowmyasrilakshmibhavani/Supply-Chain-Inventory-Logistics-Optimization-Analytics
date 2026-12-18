@@ -184,11 +184,11 @@ missing_columns = [
 ]
 
 if missing_columns:
-    st.error("Some expected database columns are missing.")
+    st.error("Some expected columns are missing.")
     st.write("Missing columns:", missing_columns)
-    st.write("Available columns:", df.columns.tolist())
+    st.write("Actual CSV column names:")
+    st.write(df.columns.tolist())
     st.stop()
-
 
 numeric_columns = [
     "order_item_quantity",
