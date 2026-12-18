@@ -134,27 +134,21 @@ footer {
 """, unsafe_allow_html=True)
 
 
+
 # =========================================================
 # 3. LOAD DATASET
 # =========================================================
 
-from pathlib import Path
-
 @st.cache_data
 def load_data():
-    possible_paths = [
-        Path("Data/Processed/supply_chain_cleaned.csv"),
-        Path("data/processed/supply_chain_cleaned.csv"),
-        Path("supply_chain_cleaned.csv")
-    ]
+    file_path = Path("supply_chain_cleaned.csv.gz")
 
-    for file_path in possible_paths:
-        if file_path.exists():
-            return pd.read_csv(file_path)
+    if not file_path.exists():
+        raise FileNotFoundError(
+            "supply_chain_cleaned.csv.gz not found in repository."
+        )
 
-    raise FileNotFoundError(
-        "Cleaned CSV dataset not found in the repository."
-    )
+    return pd.read_csv(file_path, compression="gzip")
 
 try:
     df = load_data()
