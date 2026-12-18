@@ -5,9 +5,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-from sqlalchemy import text
-from dotenv import load_dotenv
-from Src.database import get_database_engine
+from pathlib import Path
 
 # =========================================================
 # 1. PAGE CONFIGURATION
@@ -20,7 +18,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-load_dotenv(override=True)
 
 # =========================================================
 # 2. DESIGN / CSS
@@ -136,40 +133,35 @@ footer {
 </style>
 """, unsafe_allow_html=True)
 
+
 # =========================================================
-# 3. DATABASE CONNECTION
+# 3. LOAD DATASET
 # =========================================================
 
-@st.cache_resource
-def get_engine():
-    return get_database_engine()
+from pathlib import Path
 
-
-@st.cache_data(ttl=600)
+@st.cache_data
 def load_data():
+    possible_paths = [
+        Path("Data/Processed/supply_chain_cleaned.csv"),
+        Path("data/processed/supply_chain_cleaned.csv"),
+        Path("supply_chain_cleaned.csv")
+    ]
 
-    engine = get_engine()
+    for file_path in possible_paths:
+        if file_path.exists():
+            return pd.read_csv(file_path)
 
-    with engine.connect() as connection:
-        df = pd.read_sql_query(
-            text("SELECT * FROM public.supply_chain"),
-            connection
-        )
-
-    return df
-
+    raise FileNotFoundError(
+        "Cleaned CSV dataset not found in the repository."
+    )
 
 try:
     df = load_data()
 
 except Exception as error:
-    st.error("Unable to connect to PostgreSQL or load the dataset.")
+    st.error("Unable to load the cleaned dataset.")
     st.code(str(error))
-    st.stop()
-
-
-if df.empty:
-    st.warning("No records available in the database.")
     st.stop()
 
 
