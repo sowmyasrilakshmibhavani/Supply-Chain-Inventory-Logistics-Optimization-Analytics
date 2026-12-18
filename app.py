@@ -135,9 +135,6 @@ footer {
 
 
 
-# =========================================================
-# 3. LOAD DATASET
-# =========================================================
 
 @st.cache_data
 def load_data():
@@ -145,18 +142,21 @@ def load_data():
 
     if not file_path.exists():
         raise FileNotFoundError(
-            "supply_chain_cleaned.csv.gz not found in repository."
+            "supply_chain_cleaned.csv.gz not found."
         )
 
-    return pd.read_csv(file_path, compression="gzip")
+    data = pd.read_csv(file_path, compression="gzip")
 
-try:
-    df = load_data()
+    # Standardize column names
+    data.columns = (
+        data.columns.str.strip()
+        .str.lower()
+        .str.replace(r"[^a-z0-9]+", "_", regex=True)
+        .str.strip("_")
+    )
 
-except Exception as error:
-    st.error("Unable to load the cleaned dataset.")
-    st.code(str(error))
-    st.stop()
+    return data
+
 
 
 # =========================================================
